@@ -1,0 +1,61 @@
+# 目标：不依赖自有 Mac，也能产出「本机可装」的 deb
+# 用法：把本目录推到你的私有仓库 → Actions → build-deb → 下载 SwapFix-deb artifact
+name: build-deb
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 工具链（ldid + dpkg）
+        run: |
+          set -e
+          brew install dpkg || true
+          brew install ldid || true
+          if ! command -v ldid >/dev/null 2>&1; then
+            echo "brew 没有 ldid，退回 Theos 自带的 ldid"
+            git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
+            export PATH="$HOME/theos/bin:$PATH"
+            echo "$HOME/theos/bin" >> "$GITHUB_PATH"
+          fi
+          echo "ldid: $(command -v ldid || echo 未找到)"
+          echo "dpkg-deb: $(command -v dpkg-deb || echo 未找到)"
+          command -v ldid || { echo "::error::ldid 未就绪，签名环节无法进行"; exit 1; }
+          command -v dpkg-deb || { echo "::error::dpkg-deb 未就绪，无法出 deb"; exit 1; }
+          xcodebuild -version
+
+      - name: 主机侧自检（逻辑/锚点/一致性/语法）
+        run: sh tests/run_all.sh
+
+      - name: 构建 + 签名 + 出 deb
+        run: |
+          set -e
+          if [ -d "$HOME/theos/sdks" ]; then export THEOS="$HOME/theos"; fi
+          ./build.sh
+          ls -l build/*.deb
+
+      - name: 校验 deb（结构/脚本/架构/签名）
+        run: sh scripts/verify-deb.sh build/*.deb
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SwapFix-deb
+          path: |
+            build/*.deb
+            build/**/*.log
+          if-no-files-found: warn
+
+      - name: 失败时给出可读原因
+        if: failure()
+        run: |
+          echo "构建失败。常见原因："
+          echo " 1) Xcode SDK 未就绪 → runner 上执行 xcodebuild -version 确认"
+          echo " 2) ldid 缺失 → brew install ldid 或改用 Theos 的 bin/ldid"
+          echo " 3) dpkg-deb 缺失 → brew install dpkg（不影响 layout 生成）"

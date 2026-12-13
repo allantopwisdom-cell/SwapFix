@@ -1,0 +1,44 @@
+#!/bin/sh
+# SwapFix postinst
+# 关键点：rootless / rootHide 两种越狱的 LaunchDaemon 落点不同，这里按实际存在的
+# jbroot 前缀 bootstrap，避免 0.7.1 里写死 /var/jb 导致 rootHide 上服务起不来。
+
+JBROOT=""
+for p in /var/jb /var/containers/Bundle/Application/.jbroot-*; do
+    if [ -d "$p" ]; then JBROOT="$p"; break; fi
+done
+[ -n "$JBROOT" ] || JBROOT="/var/jb"
+
+PREFS="$JBROOT/var/mobile/Library/Preferences/com.gavin.swapfix.plist"
+PLIST="$JBROOT/Library/LaunchDaemons/com.gavin.swapfixd.plist"
+
+BIN="$JBROOT/usr/local/bin/swapfixd.native"
+if [ ! -x "$BIN" ]; then
+    echo "SwapFix: $BIN 缺失或不可执行，跳过服务注册（先确认二进制已随包安装）" >&2
+    exit 0
+fi
+if command -v file >/dev/null 2>&1; then
+    ARCH=$(file -b "$BIN" 2>/dev/null)
+    case "$ARCH" in
+        *arm64*) : ;;
+        *) echo "SwapFix: daemon 架构异常（$ARCH），跳过服务注册" >&2; exit 0 ;;
+    esac
+fi
+
+killall -9 cfprefsd >/dev/null 2>&1 || true
+[ -f "$PREFS" ] && chown mobile:mobile "$PREFS" 2>/dev/null || true
+[ -f "$PREFS" ] && chmod 600 "$PREFS" 2>/dev/null || true
+
+if [ -f "$PLIST" ] && command -v plutil >/dev/null 2>&1; then
+    plutil -replace ProgramArguments.0 -string "$JBROOT/usr/local/bin/swapfixd.native" "$PLIST" >/dev/null 2>&1 || true
+fi
+
+launchctl bootout system/com.gavin.swapfixd >/dev/null 2>&1 || true
+if [ -f "$PLIST" ]; then
+    launchctl bootstrap system "$PLIST" >/dev/null 2>&1 || true
+    launchctl enable system/com.gavin.swapfixd >/dev/null 2>&1 || true
+    launchctl kickstart -k system/com.gavin.swapfixd >/dev/null 2>&1 || true
+fi
+
+killall -9 Preferences >/dev/null 2>&1 || true
+exit 0

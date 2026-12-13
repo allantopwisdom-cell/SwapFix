@@ -1,0 +1,7 @@
+build/
+*.o
+*.d
+.DS_Store
+tests/logic_test
+tests/locate_test
+__pycache__/

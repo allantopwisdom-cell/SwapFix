@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.gavin.swapfixd</string>
+	<!-- postinst 会按实际 jbroot 改写这一项：rootHide 下 /var/jb 未必存在 -->
+	<key>ProgramArguments</key>
+	<array>
+		<string>/var/jb/usr/local/bin/swapfixd.native</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<key>ThrottleInterval</key>
+	<integer>10</integer>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>StandardOutPath</key>
+	<string>/var/mobile/Library/Logs/swapfixd.log</string>
+	<key>StandardErrorPath</key>
+	<string>/var/mobile/Library/Logs/swapfixd.log</string>
+</dict>
+</plist>

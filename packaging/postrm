@@ -1,0 +1,10 @@
+#!/bin/sh
+# 只清理服务注册与日志；偏好与备份保留，重装后设置不丢
+JBROOT=""
+for p in /var/jb /var/containers/Bundle/Application/.jbroot-*; do
+    if [ -d "$p" ]; then JBROOT="$p"; break; fi
+done
+[ -n "$JBROOT" ] || JBROOT="/var/jb"
+rm -f "$JBROOT/var/mobile/protectd.alive" 2>/dev/null || true
+killall -9 cfprefsd >/dev/null 2>&1 || true
+exit 0
