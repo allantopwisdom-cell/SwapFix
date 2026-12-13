@@ -5,15 +5,17 @@
 	<key>entry</key>
 	<dict>
 		<key>bundle</key>
-		<string>SwapFix</string>
+		<string>SwapFixMonitor</string>
 		<key>cell</key>
 		<string>PSLinkCell</string>
+		<key>detail</key>
+		<string>SF090Controller</string>
+		<key>icon</key>
+		<string>icon@2x.png</string>
 		<key>isController</key>
 		<true/>
 		<key>label</key>
-		<string>SwapFix</string>
-		<key>icon</key>
-		<string>icon@2x.png</string>
+		<string>SwapFix Monitor</string>
 	</dict>
 </dict>
 </plist>

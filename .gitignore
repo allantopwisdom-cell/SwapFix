@@ -5,3 +5,6 @@ build/
 tests/logic_test
 tests/locate_test
 __pycache__/
+
+.theos/
+packages/

@@ -1,0 +1,9 @@
+Package: com.swapfix.monitor090
+Name: SwapFix Monitor 0.9.0
+Version: 0.9.0~monitor1
+Architecture: iphoneos-arm64e
+Section: Tweaks
+Depends: firmware (>= 16.5), firmware (<< 16.5.1), preferenceloader
+Maintainer: SwapFix port team
+Author: gavin (original SwapFix), SwapFix port team
+Description: 0.9.0 只读监测版 · iPhone15,3 / 20F66 · 显示系统 Swap 和可选 RH6 回执。无常驻服务，不调整内存策略。免费，禁止收费。

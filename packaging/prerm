@@ -1,5 +1,0 @@
-#!/bin/sh
-# 卸载前先停服务，避免残留进程继续持有内核写原语
-launchctl bootout system/com.gavin.swapfixd >/dev/null 2>&1 || true
-killall -9 swapfixd.native >/dev/null 2>&1 || true
-exit 0

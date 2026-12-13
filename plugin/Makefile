@@ -1,11 +1,10 @@
 include $(THEOS)/makefiles/common.mk
-
-BUNDLE_NAME = SwapFix
-SwapFix_INSTALL_PATH = /Library/PreferenceBundles
-SwapFix_FILES = $(wildcard *.m)
-SwapFix_FRAMEWORKS = UIKit Foundation
-SwapFix_CFLAGS = -fobjc-arc
-SwapFix_LDFLAGS = -Wl,-undefined,dynamic_lookup
-SwapFix_RESOURCE_DIRS = .
-
+BUNDLE_NAME = SwapFixMonitor
+SwapFixMonitor_INSTALL_PATH = /Library/PreferenceBundles
+SwapFixMonitor_FILES = SwapFixController.m SwapFixStatus.m
+SwapFixMonitor_FRAMEWORKS = UIKit Foundation
+SwapFixMonitor_PRIVATE_FRAMEWORKS = Preferences
+SwapFixMonitor_LIBRARIES = roothide
+SwapFixMonitor_CFLAGS = -fobjc-arc
+SwapFixMonitor_CODESIGN_FLAGS = -S
 include $(THEOS_MAKE_PATH)/bundle.mk
